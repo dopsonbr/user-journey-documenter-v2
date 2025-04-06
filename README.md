@@ -67,26 +67,34 @@ The recorded journey is visualized as:
 
 ```
 user-journey-documenter/
-├── manifest.json          # Extension configuration
-├── background.js          # Background service worker
-├── content-script.js      # Injected into the target webpage
-├── popup/                 # Extension popup interface
-│   ├── popup.html
-│   ├── popup.js
-│   └── popup.css
-├── panel/                 # Visualization panel
-│   ├── panel.html
-│   ├── panel.js
-│   └── panel.css
-├── config/                # Configuration settings
-│   ├── filters.js         # XHR regex filter implementation
-│   ├── actors.js          # Actor extraction configuration
-│   └── settings.js        # User preferences
-└── lib/                   # External libraries
-    ├── sequence-diagram/  # Diagram generation library
-    ├── xhr-interceptor/   # XHR monitoring utilities
-    ├── actor-parser/      # Actor extraction from XHR requests
-    └── regex-tester/      # Utility for testing regex patterns
+├── src/                   # Source code directory
+│   ├── manifest.json      # Extension configuration
+│   ├── background.js      # Background service worker
+│   ├── content-script.js  # Injected into the target webpage
+│   ├── popup/             # Extension popup interface
+│   │   ├── popup.html
+│   │   ├── popup.js
+│   │   └── popup.css
+│   ├── panel/             # Visualization panel
+│   │   ├── panel.html
+│   │   ├── panel.js
+│   │   └── panel.css
+│   ├── config/            # Configuration settings
+│   │   ├── filters.js     # XHR regex filter implementation
+│   │   ├── actors.js      # Actor extraction configuration
+│   │   └── settings.js    # User preferences
+│   └── lib/               # External libraries
+│       ├── sequence-diagram/  # Diagram generation library
+│       ├── xhr-interceptor/   # XHR monitoring utilities
+│       ├── actor-parser/      # Actor extraction from XHR requests
+│       └── regex-tester/      # Utility for testing regex patterns
+├── dist/                  # Build output directory
+├── docs/                  # Documentation directory
+│   ├── requirements.md    # Project requirements
+│   ├── implementation-plan.md # Implementation plan
+│   └── mockups/           # UI mockups
+├── package.json           # Project dependencies and scripts
+└── build.js               # Build script
 ```
 
 ### Building From Source
@@ -94,6 +102,14 @@ user-journey-documenter/
 1. Install dependencies: `npm install`
 2. Build the extension: `npm run build`
 3. The built extension will be in the `dist/` directory
+
+### Development Workflow
+
+1. Make changes to files in the `src` directory
+2. Run `npm run build` to build the extension
+3. For automatic rebuilding when files change, run `npm run watch`
+4. To load the extension in Chrome, use the `dist` directory
+5. To clean the build directory, run `npm run clean`
 
 ## Contributing
 

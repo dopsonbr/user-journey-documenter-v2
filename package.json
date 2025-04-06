@@ -1,0 +1,14 @@
+{
+  "name": "user-journey-documenter",
+  "version": "1.0.0",
+  "description": "Chrome extension that records and documents user journeys through websites",
+  "scripts": {
+    "build": "node build.js",
+    "clean": "node -e \"require('fs-extra').removeSync('dist')\"",
+    "watch": "node -e \"require('chokidar').watch('src').on('change', () => require('child_process').execSync('npm run build'))\""
+  },
+  "dependencies": {
+    "fs-extra": "^10.1.0",
+    "chokidar": "^3.5.3"
+  }
+}

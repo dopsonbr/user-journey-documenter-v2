@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Journey Documenter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>User Journey Documenter</h1>
+  </header>
+  
+  <main>
+    <div class="recording-status">
+      <div id="status-indicator" class="status-indicator inactive"></div>
+      <span id="status-text">Recording Inactive</span>
+      <button id="toggle-recording" class="btn-primary">Start</button>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="config">Config</button>
+      <button class="tab-btn" data-tab="filters">Filters</button>
+      <button class="tab-btn" data-tab="actors">Actors</button>
+      <button class="tab-btn" data-tab="export">Export</button>
+    </div>
+    
+    <!-- Config Tab -->
+    <div id="config-tab" class="tab-content active">
+      <h2>Recording Settings</h2>
+      <hr>
+      
+      <div class="setting-group">
+        <h3>Capture Elements:</h3>
+        <div class="checkbox-group">
+          <label>
+            <input type="checkbox" id="capture-clicks" checked>
+            Clicks
+          </label>
+          <label>
+            <input type="checkbox" id="capture-inputs" checked>
+            Inputs
+          </label>
+          <label>
+            <input type="checkbox" id="capture-xhr" checked>
+            XHR
+          </label>
+        </div>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Element Identification Priority:</h3>
+        <select id="element-priority">
+          <option value="data-test-id,id,name,css-selector">data-test-id > id > name > css selector</option>
+          <option value="id,data-test-id,name,css-selector">id > data-test-id > name > css selector</option>
+          <option value="name,id,data-test-id,css-selector">name > id > data-test-id > css selector</option>
+        </select>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Privacy:</h3>
+        <div class="checkbox-group">
+          <label>
+            <input type="checkbox" id="mask-passwords" checked>
+            Mask passwords
+          </label>
+          <label>
+            <input type="checkbox" id="mask-credit-card" checked>
+            Mask credit card data
+          </label>
+        </div>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Session Name:</h3>
+        <input type="text" id="session-name" placeholder="Checkout Flow Test">
+      </div>
+      
+      <div class="setting-group">
+        <h3>Auto-Export:</h3>
+        <label>
+          <input type="checkbox" id="auto-export">
+          Export as JSON after recording
+        </label>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Storage:</h3>
+        <label>
+          <input type="checkbox" id="save-history" checked>
+          Save session history (local only)
+        </label>
+      </div>
+    </div>
+    
+    <!-- Filters Tab -->
+    <div id="filters-tab" class="tab-content">
+      <h2>XHR Request Filters</h2>
+      <hr>
+      
+      <div class="setting-group">
+        <label>
+          <input type="checkbox" id="enable-filters" checked>
+          Enable XHR request filtering
+        </label>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Active Filters:</h3>
+        <div id="filter-list" class="filter-list">
+          <!-- Filters will be added here dynamically -->
+        </div>
+        
+        <button id="add-filter-btn" class="btn-secondary">+ Add Filter</button>
+      </div>
+      
+      <div id="new-filter-form" class="setting-group">
+        <h3>New Filter:</h3>
+        <input type="text" id="filter-pattern" placeholder="/api/v1/products/.+">
+        
+        <div class="filter-type-row">
+          <select id="filter-type">
+            <option value="url-contains">URL contains</option>
+            <option value="url-regex">URL regex match</option>
+            <option value="method">HTTP method</option>
+            <option value="status">Status code</option>
+            <option value="payload-contains">Payload contains</option>
+            <option value="payload-regex">Payload regex match</option>
+          </select>
+          
+          <button id="test-filter-btn" class="btn-primary">Test</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Actors Tab -->
+    <div id="actors-tab" class="tab-content">
+      <h2>Actor Extraction</h2>
+      <hr>
+      
+      <div class="setting-group">
+        <label>
+          <input type="checkbox" id="enable-actors" checked>
+          Enable actor extraction from XHR requests
+        </label>
+      </div>
+      
+      <div class="setting-group">
+        <h3>URL Path Pattern:</h3>
+        <input type="text" id="url-pattern" placeholder="/api/v1/([^/]+)">
+        <p class="help-text">Example: /api/v1/users/123 → Actor: "users"</p>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Request Payload Pattern:</h3>
+        <input type="text" id="payload-pattern" placeholder="&quot;service&quot;:\s*&quot;([^&quot;]+)&quot;">
+        <p class="help-text">Example: {"service": "payment-gateway"} → Actor: "payment-gateway"</p>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Domain Name Pattern:</h3>
+        <input type="text" id="domain-pattern" placeholder="https://([^.]+)\.api\.example\.com">
+        <p class="help-text">Example: https://orders.api.example.com → Actor: "orders"</p>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Response Data Pattern:</h3>
+        <input type="text" id="response-pattern" placeholder="&quot;provider&quot;:\s*&quot;([^&quot;]+)&quot;">
+        <p class="help-text">Example: {"provider": "shipping-service"} → Actor: "shipping-service"</p>
+      </div>
+      
+      <button id="preview-actors-btn" class="btn-primary">Preview Actors</button>
+    </div>
+    
+    <!-- Export Tab -->
+    <div id="export-tab" class="tab-content">
+      <h2>Export & Sessions</h2>
+      <hr>
+      
+      <div class="setting-group">
+        <h3>Saved Sessions:</h3>
+        <select id="session-select" size="5">
+          <!-- Sessions will be added here dynamically -->
+        </select>
+      </div>
+      
+      <div class="button-group">
+        <button id="view-session-btn" class="btn-secondary">View</button>
+        <button id="delete-session-btn" class="btn-secondary">Delete</button>
+      </div>
+      
+      <div class="setting-group">
+        <h3>Export Format:</h3>
+        <select id="export-format">
+          <option value="json">JSON</option>
+          <option value="markdown">Markdown</option>
+          <option value="html">HTML</option>
+        </select>
+      </div>
+      
+      <button id="export-btn" class="btn-primary">Export Selected Session</button>
+    </div>
+  </main>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

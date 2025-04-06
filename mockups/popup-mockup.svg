@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520">
+  <!-- Background -->
+  <rect width="400" height="520" fill="#f8f9fa" rx="6" />
+  
+  <!-- Header -->
+  <rect x="0" y="0" width="400" height="50" fill="#4285f4" rx="6 6 0 0" />
+  <text x="20" y="32" font-family="Arial" font-size="18" fill="white" font-weight="bold">User Journey Documenter</text>
+  
+  <!-- Main Content Area -->
+  <rect x="15" y="65" width="370" height="440" fill="white" rx="4" stroke="#dee2e6" stroke-width="1" />
+  
+  <!-- Controls -->
+  <circle cx="35" cy="95" r="15" fill="#dc3545" />
+  <text x="63" y="100" font-family="Arial" font-size="14" fill="#212529">Recording Inactive</text>
+  
+  <rect x="270" y="82" width="100" height="28" fill="#28a745" rx="4" />
+  <text x="288" y="100" font-family="Arial" font-size="14" fill="white" font-weight="bold">Start</text>
+  
+  <!-- Tabs -->
+  <rect x="20" y="125" width="360" height="30" fill="#e9ecef" rx="4" />
+  <rect x="20" y="125" width="90" height="30" fill="#dee2e6" rx="4" />
+  <text x="37" y="145" font-family="Arial" font-size="12" fill="#212529">Config</text>
+  <text x="127" y="145" font-family="Arial" font-size="12" fill="#212529">Filters</text>
+  <text x="217" y="145" font-family="Arial" font-size="12" fill="#212529">Actors</text>
+  <text x="307" y="145" font-family="Arial" font-size="12" fill="#212529">Export</text>
+  
+  <!-- Configuration Panel -->
+  <text x="25" y="175" font-family="Arial" font-size="14" fill="#212529" font-weight="bold">Recording Settings</text>
+  
+  <rect x="25" y="185" width="350" height="1" fill="#dee2e6" />
+  
+  <!-- Recording Options -->
+  <text x="30" y="205" font-family="Arial" font-size="12" fill="#212529">Capture Elements:</text>
+  
+  <rect x="30" y="215" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <text x="55" y="228" font-family="Arial" font-size="12" fill="#212529">Clicks</text>
+  <rect x="155" y="215" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <text x="180" y="228" font-family="Arial" font-size="12" fill="#212529">Inputs</text>
+  <rect x="280" y="215" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <text x="305" y="228" font-family="Arial" font-size="12" fill="#212529">XHR</text>
+  
+  <rect x="30" y="215" width="16" height="16" fill="#4285f4" />
+  <rect x="155" y="215" width="16" height="16" fill="#4285f4" />
+  <rect x="280" y="215" width="16" height="16" fill="#4285f4" />
+  
+  <!-- Element Capture Options -->
+  <text x="30" y="255" font-family="Arial" font-size="12" fill="#212529">Element Identification Priority:</text>
+  
+  <rect x="30" y="265" width="345" height="25" fill="white" stroke="#ced4da" stroke-width="1" rx="4" />
+  <text x="40" y="282" font-family="Arial" font-size="12" fill="#212529">data-test-id > id > name > css selector</text>
+  <polygon points="365,277 355,272 355,282" fill="#6c757d" />
+  
+  <!-- Privacy Settings -->
+  <text x="30" y="310" font-family="Arial" font-size="12" fill="#212529">Privacy:</text>
+  
+  <rect x="30" y="320" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <text x="55" y="333" font-family="Arial" font-size="12" fill="#212529">Mask passwords</text>
+  <rect x="30" y="320" width="16" height="16" fill="#4285f4" />
+  
+  <rect x="180" y="320" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <text x="205" y="333" font-family="Arial" font-size="12" fill="#212529">Mask credit card data</text>
+  <rect x="180" y="320" width="16" height="16" fill="#4285f4" />
+  
+  <!-- Session Settings -->
+  <text x="30" y="360" font-family="Arial" font-size="12" fill="#212529">Session Name:</text>
+  <rect x="30" y="370" width="345" height="30" fill="white" stroke="#ced4da" stroke-width="1" rx="4" />
+  <text x="40" y="390" font-family="Arial" font-size="12" fill="#6c757d">Checkout Flow Test</text>
+  
+  <!-- Auto-Export -->
+  <text x="30" y="420" font-family="Arial" font-size="12" fill="#212529">Auto-Export:</text>
+  <rect x="30" y="430" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <text x="55" y="443" font-family="Arial" font-size="12" fill="#212529">Export as JSON after recording</text>
+  
+  <!-- Session Storage -->
+  <text x="30" y="470" font-family="Arial" font-size="12" fill="#212529">Storage:</text>
+  <rect x="30" y="480" width="16" height="16" fill="white" stroke="#6c757d" stroke-width="1" />
+  <rect x="30" y="480" width="16" height="16" fill="#4285f4" />
+  <text x="55" y="493" font-family="Arial" font-size="12" fill="#212529">Save session history (local only)</text>
+</svg>

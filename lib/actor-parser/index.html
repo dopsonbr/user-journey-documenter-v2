@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Actor Parser - User Journey Documenter</title>
+  <style>
+    :root {
+      --primary-color: #4285f4;
+      --primary-dark: #3367d6;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --light-gray: #f8f9fa;
+      --medium-gray: #e9ecef;
+      --border-color: #dee2e6;
+      --text-color: #212529;
+      --text-muted: #6c757d;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+    }
+    
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+    
+    h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      margin-top: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    textarea {
+      min-height: 100px;
+      font-family: monospace;
+    }
+    
+    button {
+      padding: 8px 16px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    button:hover {
+      background-color: var(--primary-dark);
+    }
+    
+    .results {
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+    }
+    
+    .actor-result {
+      margin-bottom: 15px;
+      padding: 15px;
+      border-radius: 4px;
+      background-color: var(--light-gray);
+    }
+    
+    .actor-name {
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-bottom: 5px;
+    }
+    
+    .actor-source {
+      font-style: italic;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    
+    .actor-data {
+      font-family: monospace;
+      background-color: white;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    
+    .sample-data {
+      margin-top: 20px;
+    }
+    
+    .sample-button {
+      background-color: var(--medium-gray);
+      color: var(--text-color);
+      margin-right: 5px;
+      margin-bottom: 5px;
+    }
+    
+    .sample-button:hover {
+      background-color: var(--border-color);
+    }
+    
+    .error {
+      color: var(--danger-color);
+      margin-top: 5px;
+      font-size: 14px;
+    }
+    
+    .no-actors {
+      padding: 15px;
+      background-color: rgba(220, 53, 69, 0.1);
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+    
+    .pattern-group {
+      background-color: var(--light-gray);
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+    
+    .pattern-group h3 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    
+    .pattern-error {
+      color: var(--danger-color);
+      margin-top: 5px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Actor Parser</h1>
+    <p>Test your actor extraction patterns for sequence diagrams.</p>
+    
+    <div class="pattern-group">
+      <h3>URL Path Pattern</h3>
+      <div class="form-group">
+        <label for="url-pattern">Regex Pattern:</label>
+        <input type="text" id="url-pattern" placeholder="e.g., /api/v1/([^/]+)">
+        <div id="url-pattern-error" class="pattern-error"></div>
+      </div>
+      <p>Extracts actors from URL paths. Example: <code>/api/v1/users</code> → Actor: <code>users</code></p>
+    </div>
+    
+    <div class="pattern-group">
+      <h3>Request Payload Pattern</h3>
+      <div class="form-group">
+        <label for="payload-pattern">Regex Pattern:</label>
+        <input type="text" id="payload-pattern" placeholder='e.g., "service":\s*"([^"]+)"'>
+        <div id="payload-pattern-error" class="pattern-error"></div>
+      </div>
+      <p>Extracts actors from request payloads. Example: <code>{"service": "payment-gateway"}</code> → Actor: <code>payment-gateway</code></p>
+    </div>
+    
+    <div class="pattern-group">
+      <h3>Domain Name Pattern</h3>
+      <div class="form-group">
+        <label for="domain-pattern">Regex Pattern:</label>
+        <input type="text" id="domain-pattern" placeholder="e.g., https://([^.]+)\.api\.example\.com">
+        <div id="domain-pattern-error" class="pattern-error"></div>
+      </div>
+      <p>Extracts actors from domain names. Example: <code>https://orders.api.example.com</code> → Actor: <code>orders</code></p>
+    </div>
+    
+    <div class="pattern-group">
+      <h3>Response Data Pattern</h3>
+      <div class="form-group">
+        <label for="response-pattern">Regex Pattern:</label>
+        <input type="text" id="response-pattern" placeholder='e.g., "provider":\s*"([^"]+)"'>
+        <div id="response-pattern-error" class="pattern-error"></div>
+      </div>
+      <p>Extracts actors from response data. Example: <code>{"provider": "shipping-service"}</code> → Actor: <code>shipping-service</code></p>
+    </div>
+    
+    <div class="form-group">
+      <label for="test-data">Test Data:</label>
+      <textarea id="test-data" placeholder="Enter URLs, request payloads, or response data to test..."></textarea>
+    </div>
+    
+    <button id="test-btn">Extract Actors</button>
+    
+    <div class="sample-data">
+      <h2>Sample Data:</h2>
+      <div>
+        <button class="sample-button" data-type="urls">Sample URLs</button>
+        <button class="sample-button" data-type="payloads">Sample Payloads</button>
+        <button class="sample-button" data-type="mixed">Mixed Data</button>
+      </div>
+    </div>
+    
+    <div class="results" id="results">
+      <h2>Extracted Actors:</h2>
+      <div id="results-content">
+        <p>Test your patterns to see extracted actors.</p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // DOM Elements
+    const urlPatternInput = document.getElementById('url-pattern');
+    const urlPatternError = document.getElementById('url-pattern-error');
+    const payloadPatternInput = document.getElementById('payload-pattern');
+    const payloadPatternError = document.getElementById('payload-pattern-error');
+    const domainPatternInput = document.getElementById('domain-pattern');
+    const domainPatternError = document.getElementById('domain-pattern-error');
+    const responsePatternInput = document.getElementById('response-pattern');
+    const responsePatternError = document.getElementById('response-pattern-error');
+    const testDataTextarea = document.getElementById('test-data');
+    const testBtn = document.getElementById('test-btn');
+    const resultsContent = document.getElementById('results-content');
+    const sampleButtons = document.querySelectorAll('.sample-button');
+    
+    // Sample data
+    const sampleData = {
+      urls: `https://api.example.com/v1/users/123/orders
+https://api.example.com/v1/products/456
+https://orders.api.example.com/v2/process
+https://payment-gateway.example.com/charge
+https://api.example.com/v1/shipping/track`,
+      
+      payloads: `{
+  "service": "payment-gateway",
+  "transaction": {
+    "id": "TXN-789",
+    "amount": 69.97
+  }
+}
+
+{
+  "provider": "shipping-service",
+  "shipment": {
+    "id": "SHP-101",
+    "method": "express"
+  }
+}
+
+{
+  "user": {
+    "id": 123,
+    "name": "John Doe"
+  },
+  "order": {
+    "id": "ORD-456",
+    "items": [
+      {
+        "product": "Widget",
+        "quantity": 2,
+        "price": 19.99
+      }
+    ],
+    "total": 39.98
+  }
+}`,
+      
+      mixed: `https://api.example.com/v1/users/123/orders
+https://orders.api.example.com/v2/process
+
+{
+  "service": "payment-gateway",
+  "transaction": {
+    "id": "TXN-789",
+    "amount": 69.97
+  }
+}
+
+{
+  "provider": "shipping-service",
+  "shipment": {
+    "id": "SHP-101",
+    "method": "express"
+  }
+}`
+    };
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', initialize);
+    
+    // Initialize the page
+    function initialize() {
+      // Set up event listeners
+      testBtn.addEventListener('click', extractActors);
+      
+      sampleButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const dataType = button.getAttribute('data-type');
+          testDataTextarea.value = sampleData[dataType] || '';
+          
+          // Set sample patterns
+          if (dataType === 'urls' || dataType === 'mixed') {
+            urlPatternInput.value = '/v1/([^/]+)';
+            domainPatternInput.value = 'https://([^.]+)\\.api\\.example\\.com';
+          }
+          
+          if (dataType === 'payloads' || dataType === 'mixed') {
+            payloadPatternInput.value = '"service":\\s*"([^"]+)"';
+            responsePatternInput.value = '"provider":\\s*"([^"]+)"';
+          }
+        });
+      });
+      
+      // Check URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlPattern = urlParams.get('urlPattern');
+      const payloadPattern = urlParams.get('payloadPattern');
+      const domainPattern = urlParams.get('domainPattern');
+      const responsePattern = urlParams.get('responsePattern');
+      
+      if (urlPattern) urlPatternInput.value = urlPattern;
+      if (payloadPattern) payloadPatternInput.value = payloadPattern;
+      if (domainPattern) domainPatternInput.value = domainPattern;
+      if (responsePattern) responsePatternInput.value = responsePattern;
+    }
+    
+    // Extract actors from test data
+    function extractActors() {
+      // Clear previous results
+      resultsContent.innerHTML = '';
+      clearErrors();
+      
+      const urlPattern = urlPatternInput.value.trim();
+      const payloadPattern = payloadPatternInput.value.trim();
+      const domainPattern = domainPatternInput.value.trim();
+      const responsePattern = responsePatternInput.value.trim();
+      const testData = testDataTextarea.value;
+      
+      if (!testData) {
+        resultsContent.innerHTML = '<p>Please enter some test data</p>';
+        return;
+      }
+      
+      // Validate patterns
+      let urlRegex, payloadRegex, domainRegex, responseRegex;
+      let hasValidPattern = false;
+      
+      if (urlPattern) {
+        try {
+          urlRegex = new RegExp(urlPattern, 'i');
+          hasValidPattern = true;
+        } catch (error) {
+          urlPatternError.textContent = `Invalid regex: ${error.message}`;
+        }
+      }
+      
+      if (payloadPattern) {
+        try {
+          payloadRegex = new RegExp(payloadPattern, 'i');
+          hasValidPattern = true;
+        } catch (error) {
+          payloadPatternError.textContent = `Invalid regex: ${error.message}`;
+        }
+      }
+      
+      if (domainPattern) {
+        try {
+          domainRegex = new RegExp(domainPattern, 'i');
+          hasValidPattern = true;
+        } catch (error) {
+          domainPatternError.textContent = `Invalid regex: ${error.message}`;
+        }
+      }
+      
+      if (responsePattern) {
+        try {
+          responseRegex = new RegExp(responsePattern, 'i');
+          hasValidPattern = true;
+        } catch (error) {
+          responsePatternError.textContent = `Invalid regex: ${error.message}`;
+        }
+      }
+      
+      if (!hasValidPattern) {
+        resultsContent.innerHTML = '<p>Please enter at least one valid regex pattern</p>';
+        return;
+      }
+      
+      // Process test data
+      const lines = testData.split('\n');
+      let currentBlock = '';
+      let blocks = [];
+      
+      // Group lines into blocks (URLs or JSON objects)
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        
+        if (line.trim() === '') {
+          if (currentBlock.trim() !== '') {
+            blocks.push(currentBlock);
+            currentBlock = '';
+          }
+        } else {
+          currentBlock += line + '\n';
+        }
+      }
+      
+      // Add the last block if not empty
+      if (currentBlock.trim() !== '') {
+        blocks.push(currentBlock);
+      }
+      
+      // Extract actors from each block
+      const actors = [];
+      
+      blocks.forEach(block => {
+        const trimmedBlock = block.trim();
+        
+        // Check if it's a URL
+        if (trimmedBlock.startsWith('http')) {
+          // Try URL path pattern
+          if (urlRegex) {
+            const matches = trimmedBlock.match(urlRegex);
+            if (matches && matches.length > 1) {
+              actors.push({
+                name: matches[1],
+                source: 'URL Path',
+                data: trimmedBlock
+              });
+            }
+          }
+          
+          // Try domain pattern
+          if (domainRegex) {
+            const matches = trimmedBlock.match(domainRegex);
+            if (matches && matches.length > 1) {
+              actors.push({
+                name: matches[1],
+                source: 'Domain Name',
+                data: trimmedBlock
+              });
+            }
+          }
+        } else {
+          // Try payload pattern
+          if (payloadRegex) {
+            const matches = trimmedBlock.match(payloadRegex);
+            if (matches && matches.length > 1) {
+              actors.push({
+                name: matches[1],
+                source: 'Request Payload',
+                data: trimmedBlock
+              });
+            }
+          }
+          
+          // Try response pattern
+          if (responseRegex) {
+            const matches = trimmedBlock.match(responseRegex);
+            if (matches && matches.length > 1) {
+              actors.push({
+                name: matches[1],
+                source: 'Response Data',
+                data: trimmedBlock
+              });
+            }
+          }
+        }
+      });
+      
+      // Display results
+      if (actors.length > 0) {
+        actors.forEach(actor => {
+          const actorDiv = document.createElement('div');
+          actorDiv.className = 'actor-result';
+          
+          actorDiv.innerHTML = `
+            <div class="actor-name">Actor: ${escapeHtml(actor.name)}</div>
+            <div class="actor-source">Source: ${actor.source}</div>
+            <div class="actor-data">${escapeHtml(actor.data)}</div>
+          `;
+          
+          resultsContent.appendChild(actorDiv);
+        });
+      } else {
+        const noActorsDiv = document.createElement('div');
+        noActorsDiv.className = 'no-actors';
+        noActorsDiv.textContent = 'No actors were extracted. Try adjusting your patterns.';
+        resultsContent.appendChild(noActorsDiv);
+      }
+    }
+    
+    // Clear all error messages
+    function clearErrors() {
+      urlPatternError.textContent = '';
+      payloadPatternError.textContent = '';
+      domainPatternError.textContent = '';
+      responsePatternError.textContent = '';
+    }
+    
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Journey Documenter</title>
+  <link rel="stylesheet" href="panel.css">
+  <!-- Include Mermaid.js for sequence diagrams -->
+  <script src="../lib/sequence-diagram/mermaid.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>User Journey Documenter</h1>
+    <div class="controls">
+      <select id="session-select">
+        <option value="">Select a session...</option>
+        <!-- Sessions will be populated dynamically -->
+      </select>
+      <button id="refresh-btn" class="btn-secondary" title="Refresh sessions">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 4v6h-6"></path>
+          <path d="M1 20v-6h6"></path>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"></path>
+          <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"></path>
+        </svg>
+      </button>
+      <button id="export-btn" class="btn-primary">Export</button>
+    </div>
+  </header>
+  
+  <main>
+    <div class="no-session-message" id="no-session-message">
+      <h2>No Session Selected</h2>
+      <p>Please select a session from the dropdown above or record a new session using the extension popup.</p>
+    </div>
+    
+    <div class="session-container" id="session-container" style="display: none;">
+      <div class="session-info">
+        <h2 id="session-name">Session Name</h2>
+        <div class="session-meta">
+          <span id="session-date">Date: </span>
+          <span id="session-duration">Duration: </span>
+          <span id="event-count">Events: </span>
+          <span id="xhr-count">XHR Requests: </span>
+        </div>
+      </div>
+      
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="diagram">Sequence Diagram</button>
+        <button class="tab-btn" data-tab="xhr">XHR Requests</button>
+        <button class="tab-btn" data-tab="events">User Events</button>
+      </div>
+      
+      <!-- Sequence Diagram Tab -->
+      <div id="diagram-tab" class="tab-content active">
+        <div class="diagram-controls">
+          <button id="zoom-in-btn" class="btn-icon" title="Zoom In">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="11" y1="8" x2="11" y2="14"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+          <button id="zoom-out-btn" class="btn-icon" title="Zoom Out">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              <line x1="8" y1="11" x2="14" y2="11"></line>
+            </svg>
+          </button>
+          <button id="reset-zoom-btn" class="btn-icon" title="Reset Zoom">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </button>
+        </div>
+        
+        <div id="sequence-diagram" class="mermaid-container">
+          <!-- Mermaid diagram will be rendered here -->
+        </div>
+      </div>
+      
+      <!-- XHR Requests Tab -->
+      <div id="xhr-tab" class="tab-content">
+        <div class="filter-bar">
+          <input type="text" id="xhr-search" placeholder="Search requests...">
+          <select id="xhr-method-filter">
+            <option value="">All Methods</option>
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+            <option value="PATCH">PATCH</option>
+          </select>
+          <select id="xhr-status-filter">
+            <option value="">All Status</option>
+            <option value="2xx">2xx Success</option>
+            <option value="3xx">3xx Redirection</option>
+            <option value="4xx">4xx Client Error</option>
+            <option value="5xx">5xx Server Error</option>
+          </select>
+          <button id="clear-filters-btn" class="btn-secondary">Clear Filters</button>
+        </div>
+        
+        <div class="xhr-table-container">
+          <table id="xhr-table" class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Method</th>
+                <th>URL</th>
+                <th>Status</th>
+                <th>Time</th>
+                <th>Duration</th>
+                <th>Actors</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- XHR requests will be populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+        
+        <div id="xhr-details" class="xhr-details">
+          <h3>Request Details</h3>
+          <div class="tabs xhr-detail-tabs">
+            <button class="tab-btn active" data-tab="request">Request</button>
+            <button class="tab-btn" data-tab="response">Response</button>
+            <button class="tab-btn" data-tab="headers">Headers</button>
+          </div>
+          
+          <div id="request-tab" class="tab-content active">
+            <pre id="request-payload" class="code-block">Select a request to view details</pre>
+          </div>
+          
+          <div id="response-tab" class="tab-content">
+            <pre id="response-data" class="code-block">Select a request to view details</pre>
+          </div>
+          
+          <div id="headers-tab" class="tab-content">
+            <div id="request-headers" class="headers-section">
+              <h4>Request Headers</h4>
+              <pre class="code-block">Select a request to view details</pre>
+            </div>
+            <div id="response-headers" class="headers-section">
+              <h4>Response Headers</h4>
+              <pre class="code-block">Select a request to view details</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- User Events Tab -->
+      <div id="events-tab" class="tab-content">
+        <div class="filter-bar">
+          <input type="text" id="events-search" placeholder="Search events...">
+          <select id="events-type-filter">
+            <option value="">All Event Types</option>
+            <option value="click">Click</option>
+            <option value="focus">Focus</option>
+            <option value="blur">Blur</option>
+            <option value="change">Change</option>
+            <option value="keydown">Keydown</option>
+          </select>
+          <button id="clear-event-filters-btn" class="btn-secondary">Clear Filters</button>
+        </div>
+        
+        <div class="events-timeline" id="events-timeline">
+          <!-- Events will be populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Export Session</h2>
+        <button id="close-modal-btn" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <h3>Export Format:</h3>
+          <select id="export-format">
+            <option value="json">JSON</option>
+            <option value="markdown">Markdown</option>
+            <option value="html">HTML</option>
+            <option value="svg">SVG (Diagram Only)</option>
+            <option value="png">PNG (Diagram Only)</option>
+          </select>
+        </div>
+        
+        <div class="setting-group">
+          <h3>Include:</h3>
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="include-diagram" checked>
+              Sequence Diagram
+            </label>
+            <label>
+              <input type="checkbox" id="include-xhr" checked>
+              XHR Requests
+            </label>
+            <label>
+              <input type="checkbox" id="include-events" checked>
+              User Events
+            </label>
+          </div>
+        </div>
+        
+        <button id="download-btn" class="btn-primary">Download</button>
+      </div>
+    </div>
+  </div>
+  
+  <script src="panel.js"></script>
+</body>
+</html>

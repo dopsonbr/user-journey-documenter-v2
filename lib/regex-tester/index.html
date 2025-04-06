@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Regex Tester - User Journey Documenter</title>
+  <style>
+    :root {
+      --primary-color: #4285f4;
+      --primary-dark: #3367d6;
+      --success-color: #28a745;
+      --danger-color: #dc3545;
+      --light-gray: #f8f9fa;
+      --medium-gray: #e9ecef;
+      --border-color: #dee2e6;
+      --text-color: #212529;
+      --text-muted: #6c757d;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background-color: var(--light-gray);
+      color: var(--text-color);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      padding: 20px;
+    }
+    
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+    
+    h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      margin-top: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    
+    textarea {
+      min-height: 100px;
+      font-family: monospace;
+    }
+    
+    .checkbox-group {
+      margin-top: 10px;
+    }
+    
+    .checkbox-group label {
+      display: inline-flex;
+      align-items: center;
+      font-weight: normal;
+      margin-right: 15px;
+      cursor: pointer;
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+      margin-right: 5px;
+    }
+    
+    button {
+      padding: 8px 16px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.2s;
+    }
+    
+    button:hover {
+      background-color: var(--primary-dark);
+    }
+    
+    .results {
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+    }
+    
+    .match-result {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 4px;
+    }
+    
+    .match-success {
+      background-color: rgba(40, 167, 69, 0.1);
+      border-left: 3px solid var(--success-color);
+    }
+    
+    .match-failure {
+      background-color: rgba(220, 53, 69, 0.1);
+      border-left: 3px solid var(--danger-color);
+    }
+    
+    .match-groups {
+      margin-top: 10px;
+      font-family: monospace;
+      background-color: var(--light-gray);
+      padding: 10px;
+      border-radius: 4px;
+    }
+    
+    .sample-data {
+      margin-top: 20px;
+    }
+    
+    .sample-button {
+      background-color: var(--medium-gray);
+      color: var(--text-color);
+      margin-right: 5px;
+      margin-bottom: 5px;
+    }
+    
+    .sample-button:hover {
+      background-color: var(--border-color);
+    }
+    
+    .error {
+      color: var(--danger-color);
+      margin-top: 5px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Regex Tester</h1>
+    <p>Test your regular expressions for XHR request filtering and actor extraction.</p>
+    
+    <div class="form-group">
+      <label for="pattern">Regex Pattern:</label>
+      <input type="text" id="pattern" placeholder="Enter your regex pattern...">
+      <div id="pattern-error" class="error"></div>
+    </div>
+    
+    <div class="form-group">
+      <label for="filter-type">Filter Type:</label>
+      <select id="filter-type">
+        <option value="url-contains">URL contains</option>
+        <option value="url-regex">URL regex match</option>
+        <option value="method">HTTP method</option>
+        <option value="status">Status code</option>
+        <option value="payload-contains">Payload contains</option>
+        <option value="payload-regex">Payload regex match</option>
+        <option value="actor-extraction">Actor extraction</option>
+      </select>
+    </div>
+    
+    <div class="form-group checkbox-group">
+      <label>Regex Flags:</label>
+      <label>
+        <input type="checkbox" id="flag-i" checked>
+        Case insensitive (i)
+      </label>
+      <label>
+        <input type="checkbox" id="flag-g">
+        Global (g)
+      </label>
+      <label>
+        <input type="checkbox" id="flag-m">
+        Multiline (m)
+      </label>
+    </div>
+    
+    <div class="form-group">
+      <label for="test-data">Test Data:</label>
+      <textarea id="test-data" placeholder="Enter text to test against your regex..."></textarea>
+    </div>
+    
+    <button id="test-btn">Test Regex</button>
+    
+    <div class="sample-data">
+      <h2>Sample Data:</h2>
+      <div>
+        <button class="sample-button" data-type="url">Sample URL</button>
+        <button class="sample-button" data-type="payload">Sample JSON Payload</button>
+        <button class="sample-button" data-type="actor-url">Sample Actor URL</button>
+        <button class="sample-button" data-type="actor-payload">Sample Actor Payload</button>
+      </div>
+    </div>
+    
+    <div class="results" id="results">
+      <h2>Results:</h2>
+      <div id="results-content">
+        <p>Test your regex pattern to see results.</p>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // DOM Elements
+    const patternInput = document.getElementById('pattern');
+    const patternError = document.getElementById('pattern-error');
+    const filterTypeSelect = document.getElementById('filter-type');
+    const flagICheckbox = document.getElementById('flag-i');
+    const flagGCheckbox = document.getElementById('flag-g');
+    const flagMCheckbox = document.getElementById('flag-m');
+    const testDataTextarea = document.getElementById('test-data');
+    const testBtn = document.getElementById('test-btn');
+    const resultsContent = document.getElementById('results-content');
+    const sampleButtons = document.querySelectorAll('.sample-button');
+    
+    // Sample data
+    const sampleData = {
+      url: 'https://api.example.com/v1/users/123/orders?status=pending&limit=10',
+      payload: `{
+  "user": {
+    "id": 123,
+    "name": "John Doe"
+  },
+  "order": {
+    "id": "ORD-456",
+    "items": [
+      {
+        "product": "Widget",
+        "quantity": 2,
+        "price": 19.99
+      },
+      {
+        "product": "Gadget",
+        "quantity": 1,
+        "price": 29.99
+      }
+    ],
+    "total": 69.97,
+    "service": "payment-gateway"
+  }
+}`,
+      'actor-url': 'https://api.example.com/v1/users/123/orders\nhttps://orders.api.example.com/v2/process\nhttps://payment-gateway.example.com/charge',
+      'actor-payload': `{
+  "service": "payment-gateway",
+  "transaction": {
+    "id": "TXN-789",
+    "amount": 69.97
+  }
+}
+
+{
+  "provider": "shipping-service",
+  "shipment": {
+    "id": "SHP-101",
+    "method": "express"
+  }
+}`
+    };
+    
+    // Initialize
+    document.addEventListener('DOMContentLoaded', initialize);
+    
+    // Initialize the page
+    function initialize() {
+      // Set up event listeners
+      testBtn.addEventListener('click', testRegex);
+      
+      sampleButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const dataType = button.getAttribute('data-type');
+          testDataTextarea.value = sampleData[dataType] || '';
+          
+          // Set appropriate filter type
+          if (dataType === 'url') {
+            filterTypeSelect.value = 'url-regex';
+          } else if (dataType === 'payload') {
+            filterTypeSelect.value = 'payload-regex';
+          } else if (dataType === 'actor-url') {
+            filterTypeSelect.value = 'actor-extraction';
+            patternInput.value = '/v1/([^/]+)';
+          } else if (dataType === 'actor-payload') {
+            filterTypeSelect.value = 'actor-extraction';
+            patternInput.value = '"service":\\s*"([^"]+)"';
+          }
+        });
+      });
+      
+      // Check URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const pattern = urlParams.get('pattern');
+      const type = urlParams.get('type');
+      
+      if (pattern) {
+        patternInput.value = pattern;
+      }
+      
+      if (type && filterTypeSelect.querySelector(`option[value="${type}"]`)) {
+        filterTypeSelect.value = type;
+      }
+    }
+    
+    // Test the regex pattern
+    function testRegex() {
+      // Clear previous results
+      resultsContent.innerHTML = '';
+      patternError.textContent = '';
+      
+      const pattern = patternInput.value.trim();
+      const filterType = filterTypeSelect.value;
+      const testData = testDataTextarea.value;
+      
+      if (!pattern) {
+        patternError.textContent = 'Please enter a regex pattern';
+        return;
+      }
+      
+      if (!testData) {
+        resultsContent.innerHTML = '<p>Please enter some test data</p>';
+        return;
+      }
+      
+      try {
+        // Build flags
+        let flags = '';
+        if (flagICheckbox.checked) flags += 'i';
+        if (flagGCheckbox.checked) flags += 'g';
+        if (flagMCheckbox.checked) flags += 'm';
+        
+        // Create regex
+        const regex = new RegExp(pattern, flags);
+        
+        // Test based on filter type
+        if (filterType === 'actor-extraction') {
+          testActorExtraction(regex, testData);
+        } else if (filterType.includes('regex')) {
+          testRegexMatch(regex, testData);
+        } else if (filterType.includes('contains')) {
+          testContains(pattern, testData);
+        } else {
+          testExactMatch(pattern, testData);
+        }
+      } catch (error) {
+        patternError.textContent = `Invalid regex: ${error.message}`;
+      }
+    }
+    
+    // Test regex match
+    function testRegexMatch(regex, testData) {
+      const lines = testData.split('\n');
+      let hasMatches = false;
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line.trim()) continue;
+        
+        const match = regex.test(line);
+        
+        const resultDiv = document.createElement('div');
+        resultDiv.className = `match-result ${match ? 'match-success' : 'match-failure'}`;
+        resultDiv.innerHTML = `
+          <div><strong>Line ${i + 1}:</strong> ${match ? 'Match' : 'No match'}</div>
+          <div><code>${escapeHtml(line)}</code></div>
+        `;
+        
+        // If there's a match and we're using capturing groups, show them
+        if (match && !regex.global) {
+          const matches = line.match(regex);
+          if (matches && matches.length > 1) {
+            const groupsDiv = document.createElement('div');
+            groupsDiv.className = 'match-groups';
+            
+            let groupsHtml = '<strong>Captured Groups:</strong><br>';
+            for (let j = 1; j < matches.length; j++) {
+              groupsHtml += `Group ${j}: ${escapeHtml(matches[j])}<br>`;
+            }
+            
+            groupsDiv.innerHTML = groupsHtml;
+            resultDiv.appendChild(groupsDiv);
+          }
+        }
+        
+        resultsContent.appendChild(resultDiv);
+        hasMatches = hasMatches || match;
+      }
+      
+      if (!hasMatches) {
+        const summaryDiv = document.createElement('div');
+        summaryDiv.innerHTML = '<p><strong>No matches found.</strong></p>';
+        resultsContent.appendChild(summaryDiv);
+      }
+    }
+    
+    // Test contains
+    function testContains(pattern, testData) {
+      const lines = testData.split('\n');
+      let hasMatches = false;
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line.trim()) continue;
+        
+        const match = line.includes(pattern);
+        
+        const resultDiv = document.createElement('div');
+        resultDiv.className = `match-result ${match ? 'match-success' : 'match-failure'}`;
+        resultDiv.innerHTML = `
+          <div><strong>Line ${i + 1}:</strong> ${match ? 'Contains' : 'Does not contain'} "${escapeHtml(pattern)}"</div>
+          <div><code>${escapeHtml(line)}</code></div>
+        `;
+        
+        resultsContent.appendChild(resultDiv);
+        hasMatches = hasMatches || match;
+      }
+      
+      if (!hasMatches) {
+        const summaryDiv = document.createElement('div');
+        summaryDiv.innerHTML = '<p><strong>No matches found.</strong></p>';
+        resultsContent.appendChild(summaryDiv);
+      }
+    }
+    
+    // Test exact match
+    function testExactMatch(pattern, testData) {
+      const lines = testData.split('\n');
+      let hasMatches = false;
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line.trim()) continue;
+        
+        const match = line === pattern;
+        
+        const resultDiv = document.createElement('div');
+        resultDiv.className = `match-result ${match ? 'match-success' : 'match-failure'}`;
+        resultDiv.innerHTML = `
+          <div><strong>Line ${i + 1}:</strong> ${match ? 'Exact match' : 'Not an exact match'} with "${escapeHtml(pattern)}"</div>
+          <div><code>${escapeHtml(line)}</code></div>
+        `;
+        
+        resultsContent.appendChild(resultDiv);
+        hasMatches = hasMatches || match;
+      }
+      
+      if (!hasMatches) {
+        const summaryDiv = document.createElement('div');
+        summaryDiv.innerHTML = '<p><strong>No matches found.</strong></p>';
+        resultsContent.appendChild(summaryDiv);
+      }
+    }
+    
+    // Test actor extraction
+    function testActorExtraction(regex, testData) {
+      const lines = testData.split('\n');
+      let hasMatches = false;
+      
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line.trim()) continue;
+        
+        const matches = line.match(regex);
+        const match = matches && matches.length > 1;
+        
+        const resultDiv = document.createElement('div');
+        resultDiv.className = `match-result ${match ? 'match-success' : 'match-failure'}`;
+        
+        if (match) {
+          resultDiv.innerHTML = `
+            <div><strong>Line ${i + 1}:</strong> Actor extracted</div>
+            <div><code>${escapeHtml(line)}</code></div>
+            <div class="match-groups">
+              <strong>Extracted Actor:</strong> ${escapeHtml(matches[1])}
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <div><strong>Line ${i + 1}:</strong> No actor extracted</div>
+            <div><code>${escapeHtml(line)}</code></div>
+          `;
+        }
+        
+        resultsContent.appendChild(resultDiv);
+        hasMatches = hasMatches || match;
+      }
+      
+      if (!hasMatches) {
+        const summaryDiv = document.createElement('div');
+        summaryDiv.innerHTML = '<p><strong>No actors extracted.</strong></p>';
+        resultsContent.appendChild(summaryDiv);
+      }
+    }
+    
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
